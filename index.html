@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tu melodía 💖</title>
+<style>
+body{
+  margin:0;
+  height:100vh;
+  background:linear-gradient(120deg,#0b1020,#1b1f3b);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:'Poppins',sans-serif;
+  color:white;
+}
+.container{
+  text-align:center;
+  max-width:600px;
+}
+.piano{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+  margin-top:20px;
+}
+.key{
+  padding:18px;
+  border-radius:12px;
+  background:white;
+  color:#333;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.2s;
+  user-select:none;
+}
+.key:hover{ background:#f1f1f1; }
+.key:active{ transform:scale(0.95); }
+.key.selected{ background:#ffb6c1; }
+#info{ margin-top:15px; }
+#save{
+  margin-top:20px;
+  padding:12px 30px;
+  border:none;
+  border-radius:30px;
+  background:#ff4d6d;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  display:none;
+}
+#message{ margin-top:25px; font-size:18px; min-height:60px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>🎶 Elige 5 amorshito </h2>
+<p>Toc guapa y elegui 5 la que mas te gsuten TU PUEDE GUAPA 💕</p>
+
+<div class="piano">
+  <div class="key" data-sound="1.mp3">1</div>
+  <div class="key" data-sound="2.mp3">2</div>
+  <div class="key" data-sound="3.mp3">3</div>
+  <div class="key" data-sound="4.mp3">4</div>
+  <div class="key" data-sound="5.mp3">5</div>
+  <div class="key" data-sound="6.mp3">6</div>
+  <div class="key" data-sound="7.mp3">7</div>
+  <div class="key" data-sound="8.mp3">8</div>
+  <div class="key" data-sound="9.mp3">9</div>
+  <div class="key" data-sound="10.mp3">10</div>
+  <div class="key" data-sound="11.mp3">11</div>
+  <div class="key" data-sound="12.mp3">12</div>
+  <div class="key" data-sound="13.mp3">13</div>
+  <div class="key" data-sound="14.mp3">14</div>
+  <div class="key" data-sound="15.mp3">15</div>
+</div>
+
+<div id="info">Seleccionadas: 0 / 5</div>
+<button id="save">💾 Guardar melodía</button>
+<div id="message"></div>
+</div>
+
+<script>
+const keys = document.querySelectorAll('.key');
+const info = document.getElementById('info');
+const saveBtn = document.getElementById('save');
+const messageEl = document.getElementById('message');
+let selected = [];
+let activeAudios = [];
+let sequenceInterval = null;
+const text = "que niña tan preciosa que sos amor cualquier cosa que elijas va hacer precioso y hermoso te amo amor, guapa bella te amo amor, te lo hice de corazon amor espero que te alla gustado 💖";
+
+// Actualizar sonidos activos mientras selecciona
+function updateActiveSounds(){
+  activeAudios.forEach(audio=>{
+    audio.pause();
+    audio.currentTime = 0;
+  });
+  activeAudios = [];
+
+  selected.forEach(file=>{
+    const audio = new Audio("Music/" + file);
+    audio.volume = 0.5;
+    audio.loop = true; // repetir mientras prueba
+    audio.play();
+    activeAudios.push(audio);
+  });
+}
+
+// Manejo de botones
+keys.forEach(key=>{
+  key.addEventListener('click',()=>{
+    const sound = key.dataset.sound;
+
+    if(key.classList.contains('selected')){
+      key.classList.remove('selected');
+      selected = selected.filter(s => s !== sound);
+    } else if(selected.length < 5){
+      key.classList.add('selected');
+      selected.push(sound);
+    }
+
+    info.textContent = `Seleccionadas: ${selected.length} / 5`;
+    saveBtn.style.display = selected.length === 5 ? 'inline-block' : 'none';
+
+    updateActiveSounds();
+  });
+});
+
+// Botón Guardar
+saveBtn.addEventListener('click', ()=>{
+  // Parar sonidos de prueba
+  activeAudios.forEach(audio=>{
+    audio.pause();
+    audio.currentTime = 0;
+  });
+  activeAudios = [];
+
+  keys.forEach(k=>k.style.pointerEvents="none");
+  saveBtn.style.display = 'none';
+
+  // Iniciar loop moderado de secuencia
+  startSequenceLoop();
+
+  // Mostrar texto
+  typeWriter();
+});
+
+// Loop de secuencia fresca y moderada
+function startSequenceLoop(){
+  if(sequenceInterval) clearInterval(sequenceInterval);
+  if(selected.length === 0) return;
+
+  let index = 0;
+  sequenceInterval = setInterval(()=>{
+    const audio = new Audio("Music/" + selected[index % selected.length]);
+    audio.volume = 0.5;
+    audio.currentTime = 0;
+    audio.play();
+    index++;
+  }, 700);
+}
+
+// Máquina de escribir
+function typeWriter(){
+  let i = 0;
+  messageEl.textContent = "";
+  const interval = setInterval(()=>{
+    messageEl.textContent += text[i];
+    i++;
+    if(i >= text.length){
+      clearInterval(interval);
+      clearInterval(sequenceInterval);
+    }
+  }, 120);
+}
+</script>
+</body>
+</html>
+
+
+
+
+
+
